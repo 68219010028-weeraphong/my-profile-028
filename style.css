@@ -1,796 +1,352 @@
-/* ==========================================================================
-   CSS Variables & Design Tokens (กำหนดค่าสีและฟอนต์หลักของระบบ)
-   ========================================================================== */
-:root {
-    --primary-color: #0284c7;
-    /* สีฟ้าหลักเดิมของดีไซน์ */
-    --primary-hover: #0369a1;
-    /* สีฟ้าเข้มเมื่อชี้เมาส์ */
-    --primary-light: #f0f9ff;
-    /* สีฟ้าพาสเทลสำหรับกล่องข้อความ */
-    --accent-green: #16a34a;
-    /* สีเขียวสำหรับสถานะสำเร็จ */
-    --text-dark: #0f172a;
-    /* สีข้อความหัวข้อ */
-    --text-body: #334155;
-    /* สีข้อความทั่วไป */
-    --bg-gradient-start: #e0f2fe;
-    /* สีพื้นหลังการ์เดียนต์เริ่มต้น */
-    --bg-gradient-end: #bae6fd;
-    /* สีพื้นหลังการ์เดียนต์สิ้นสุด */
-    --card-bg: #ffffff;
-    /* สีพื้นหลังการ์ด */
-    --shadow-normal: 0 10px 25px rgba(0, 0, 0, 0.08);
-    --shadow-hover: 0 20px 35px rgba(2, 132, 199, 0.18);
-    --font-main: "Prompt", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-    --transition-smooth: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* ==========================================================================
-   Reset & Base Styles
-   ========================================================================== */
 * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: var(--font-main);
-    -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Kanit', sans-serif;
 }
 
 body {
-    background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-    overflow-x: hidden;
-    position: relative;
+  background-color: #ebf4ff;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
-/* หน้าที่มี Navbar (เช่น register.html) ให้วางแถบเมนูชิดด้านบนเต็มความกว้าง */
-body:has(.navbar) {
-    justify-content: flex-start;
-    padding: 0;
-    font-family: "Kanit", var(--font-main);
-}
-
-body:has(.navbar) * {
-    font-family: "Kanit", var(--font-main);
-}
-
-/* ==========================================================================
-   Card Container & 3D Tilt Effect
-   ========================================================================== */
-.card-container {
-    perspective: 1000px;
-    /* กำหนดมิติความลึก 3D */
-    width: 100%;
-    max-width: 420px;
-    display: flex;
-    justify-content: center;
-}
-
-.card {
-    position: relative;
-    background-color: var(--card-bg);
-    width: 100%;
-    padding: 35px 25px;
-    border-radius: 20px;
-    box-shadow: var(--shadow-normal);
-    text-align: center;
-    transform-style: preserve-3d;
-    transition: transform 0.15s ease-out, box-shadow 0.3s ease;
-    overflow: hidden;
-    /* ควบคุมไม่ให้ Glare และ Element ล้นขอบ */
-}
-
-.card:hover {
-    box-shadow: var(--shadow-hover);
-}
-
-/* เอฟเฟกต์แสงสะท้อนบนการ์ดเวลาขยับเมาส์ */
-.card-glare {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 70%);
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-    mix-blend-mode: overlay;
-    border-radius: 20px;
-}
-
-/* ==========================================================================
-   Profile Avatar & Ring Animation
-   ========================================================================== */
-.profile-wrapper {
-    position: relative;
-    width: 150px;
-    height: 150px;
-    margin: 0 auto 18px auto;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-/* วงแหวนแอนิเมชันกระเพื่อมเบาๆ ด้านหลังรูปโปรไฟล์ */
-.profile-ring {
-    position: absolute;
-    top: -4px;
-    left: -4px;
-    right: -4px;
-    bottom: -4px;
-    border-radius: 50%;
-    background: linear-gradient(45deg, var(--primary-color), #38bdf8, var(--primary-color));
-    opacity: 0.35;
-    filter: blur(4px);
-    animation: pulseGlow 3s infinite ease-in-out;
-    z-index: 1;
-}
-
-@keyframes pulseGlow {
-
-    0%,
-    100% {
-        transform: scale(1);
-        opacity: 0.35;
-    }
-
-    50% {
-        transform: scale(1.06);
-        opacity: 0.65;
-    }
-}
-
-.profile-img {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 50%;
-    border: 4px solid var(--primary-color);
-    transition: var(--transition-smooth);
-}
-
-.profile-wrapper:hover .profile-img {
-    transform: scale(1.04);
-    border-color: #0284c7;
-}
-
-/* แบดจ์สถานะตกแต่งมุมขวาล่างของรูป */
-.status-badge {
-    position: absolute;
-    bottom: 4px;
-    right: 6px;
-    z-index: 3;
-    background: #ffffff;
-    border: 2px solid var(--primary-color);
-    border-radius: 50%;
-    width: 32px;
-    height: 32px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 16px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-    animation: floatBadge 3s infinite ease-in-out;
-}
-
-@keyframes floatBadge {
-
-    0%,
-    100% {
-        transform: translateY(0);
-    }
-
-    50% {
-        transform: translateY(-3px);
-    }
-}
-
-/* ==========================================================================
-   Typography & Info
-   ========================================================================== */
-.profile-name {
-    font-size: 24px;
-    font-weight: 600;
-    color: var(--text-dark);
-    margin-bottom: 10px;
-}
-
-.info {
-    font-size: 16px;
-    color: var(--text-body);
-    margin-bottom: 8px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 6px;
-}
-
-.info-label {
-    font-weight: 600;
-}
-
-/* ==========================================================================
-   Interactive Copy Feature (คลิกเพื่อคัดลอกรหัส)
-   ========================================================================== */
-.copyable {
-    cursor: pointer;
-    padding: 4px 8px;
-    border-radius: 8px;
-    transition: var(--transition-smooth);
-    user-select: none;
-}
-
-.copyable:hover {
-    background-color: var(--primary-light);
-}
-
-.copy-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    background-color: #e0f2fe;
-    color: var(--primary-color);
-    font-size: 12px;
-    font-weight: 500;
-    padding: 2px 8px;
-    border-radius: 12px;
-    margin-left: 4px;
-    transition: var(--transition-smooth);
-}
-
-.copyable:hover .copy-badge {
-    background-color: var(--primary-color);
-    color: #ffffff;
-}
-
-.copyable:active {
-    transform: scale(0.97);
-}
-
-/* ==========================================================================
-   Motto Box (คงเอกลักษณ์เดิม)
-   ========================================================================== */
-.motto-box {
-    background-color: var(--primary-light);
-    border-left: 4px solid var(--primary-color);
-    padding: 12px 15px;
-    margin: 18px 0;
-    border-radius: 8px;
-    color: #0369a1;
-    font-size: 15px;
-    text-align: left;
-    transition: var(--transition-smooth);
-}
-
-.motto-box:hover {
-    transform: translateX(3px);
-    background-color: #e6f4fe;
-}
-
-.motto-title {
-    display: block;
-    margin-bottom: 4px;
-    font-weight: 600;
-}
-
-.motto-desc {
-    font-style: italic;
-}
-
-/* ==========================================================================
-   Greeting Text & Dynamic Animation
-   ========================================================================== */
-.greeting {
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--primary-color);
-    margin-bottom: 16px;
-    min-height: 26px;
-    line-height: 1.5;
-    transition: opacity 0.2s ease, transform 0.2s ease, color 0.3s ease;
-}
-
-/* แอนิเมชันตอนข้อความสลับเปลี่ยน */
-.greeting.text-fade {
-    opacity: 0;
-    transform: translateY(-4px);
-}
-
-/* ==========================================================================
-   Interactive Button & Micro-Interactions
-   ========================================================================== */
-.greet-btn {
-    background-color: var(--primary-color);
-    color: #ffffff;
-    border: none;
-    padding: 12px 26px;
-    font-size: 16px;
-    font-weight: 500;
-    border-radius: 12px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    transition: var(--transition-smooth);
-    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
-    position: relative;
-    overflow: hidden;
-}
-
-.greet-btn:hover {
-    background-color: var(--primary-hover);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35);
-}
-
-.greet-btn:active {
-    transform: translateY(1px) scale(0.97);
-    box-shadow: 0 2px 8px rgba(2, 132, 199, 0.2);
-}
-
-.greet-btn:focus-visible {
-    outline: 3px solid rgba(2, 132, 199, 0.4);
-    outline-offset: 2px;
-}
-
-/* แอนิเมชันกระดิกไอคอนมือในปุ่ม */
-.greet-btn:hover .btn-icon {
-    animation: waveHand 0.8s infinite ease-in-out;
-}
-
-@keyframes waveHand {
-
-    0%,
-    100% {
-        transform: rotate(0deg);
-    }
-
-    25% {
-        transform: rotate(18deg);
-    }
-
-    75% {
-        transform: rotate(-14deg);
-    }
-}
-
-/* ==========================================================================
-   Floating Particles (ละอองอนุภาคใบไผ่และประกายดาว)
-   ========================================================================== */
-.particle-container {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    pointer-events: none;
-    z-index: 999;
-}
-
-.particle {
-    position: absolute;
-    user-select: none;
-    pointer-events: none;
-    font-size: 20px;
-    animation: floatUpAndFade 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-}
-
-@keyframes floatUpAndFade {
-    0% {
-        opacity: 1;
-        transform: translate(0, 0) scale(0.6) rotate(0deg);
-    }
-
-    50% {
-        opacity: 0.9;
-        transform: translate(var(--x-shift), -60px) scale(1.1) rotate(var(--rot));
-    }
-
-    100% {
-        opacity: 0;
-        transform: translate(calc(var(--x-shift) * 1.5), -120px) scale(0.8) rotate(calc(var(--rot) * 2));
-    }
-}
-
-/* ==========================================================================
-   Toast Notification (การแจ้งเตือนเมื่อคัดลอก)
-   ========================================================================== */
-.toast {
-    position: fixed;
-    top: 24px;
-    background-color: #0f172a;
-    color: #ffffff;
-    padding: 10px 20px;
-    border-radius: 30px;
-    font-size: 14px;
-    font-weight: 500;
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-20px);
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    z-index: 1000;
-}
-
-.toast.show {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
-}
-
-/* ==========================================================================
-   Navigation Bar (สำหรับหน้า register.html และหน้าที่ใช้เมนูนำทาง)
-   ========================================================================== */
 .navbar {
-    width: 100%;
-    background-color: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid rgba(2, 132, 199, 0.14);
-    box-shadow: 0 2px 12px rgba(2, 132, 199, 0.08);
-    position: sticky;
-    top: 0;
-    z-index: 100;
+  background-color: #ffffff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  position: sticky;
+  top: 0;
+  z-index: 100;
 }
 
 .nav-container {
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 14px 24px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 15px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .nav-logo {
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--primary-color);
-    text-decoration: none;
-    letter-spacing: -0.2px;
-    white-space: nowrap;
+  color: #2563eb;
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-decoration: none;
 }
 
 .nav-menu {
-    list-style: none;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
+  list-style: none;
+  display: flex;
+  gap: 15px;
 }
 
 .nav-link {
-    display: inline-block;
-    padding: 8px 16px;
-    border-radius: 999px;
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--text-body);
-    text-decoration: none;
-    transition: var(--transition-smooth);
-    white-space: nowrap;
+  text-decoration: none;
+  color: #475569;
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: 8px;
+  transition: all 0.2s ease;
 }
 
 .nav-link:hover {
-    background-color: var(--primary-light);
-    color: var(--primary-color);
+  background-color: #eff6ff;
+  color: #2563eb;
 }
 
 .nav-link.active {
-    background-color: var(--primary-color);
-    color: #ffffff;
-    box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
+  background-color: #2563eb;
+  color: #ffffff;
 }
 
-/* ==========================================================================
-   Main Content & Register Form Card (register.html)
-   ========================================================================== */
 .main-content {
-    width: 100%;
-    flex: 1;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    padding: 36px 20px 48px;
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 20px;
+}
+
+.card {
+  background-color: #ffffff;
+  padding: 40px 35px;
+  border-radius: 24px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+  max-width: 460px;
+  width: 100%;
+  text-align: left;
 }
 
 .form-card {
-    max-width: 560px;
-    width: 100%;
-    padding: 36px 32px;
-    text-align: left;
-    overflow: visible;
-    transform-style: flat;
+  max-width: 540px;
+}
+
+.profile-container {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 25px;
+}
+
+.profile-img {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #2563eb;
 }
 
 .main-title {
-    font-size: 28px;
-    font-weight: 700;
-    color: var(--text-dark);
-    text-align: center;
-    margin-bottom: 6px;
+  color: #2563eb;
+  font-size: 1.85rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.info-group {
+  margin-top: 20px;
+  margin-bottom: 25px;
+}
+
+.info-group p {
+  color: #334155;
+  font-size: 1rem;
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+.quote-box {
+  background-color: #eff6ff;
+  padding: 24px 20px;
+  border-radius: 12px;
+  border-left: 5px solid #2563eb;
+  margin-bottom: 25px;
+}
+
+.quote-title {
+  color: #1e293b;
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.quote-text {
+  color: #334155;
+  font-size: 0.98rem;
+}
+
+.action-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 15px;
+}
+
+#greet-btn {
+  background-color: #2563eb;
+  color: #ffffff;
+  border: none;
+  padding: 10px 24px;
+  font-size: 1rem;
+  font-weight: 500;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+#greet-btn:hover {
+  background-color: #1d4ed8;
+}
+
+#greet-btn:active {
+  transform: scale(0.97);
+}
+
+#greeting-text {
+  color: #334155;
+  font-size: 0.95rem;
 }
 
 .form-subtitle {
-    font-size: 15px;
-    color: #64748b;
-    text-align: center;
-    margin-bottom: 26px;
+  text-align: center;
+  color: #64748b;
+  font-size: 0.95rem;
+  margin-bottom: 25px;
 }
 
 .form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-bottom: 18px;
+  margin-bottom: 18px;
 }
 
-.form-group>label {
-    font-size: 15px;
-    font-weight: 500;
-    color: var(--text-dark);
+.form-group > label {
+  display: block;
+  color: #1e293b;
+  font-weight: 500;
+  margin-bottom: 6px;
+  font-size: 0.98rem;
 }
 
 .required {
-    color: #dc2626;
-    font-weight: 600;
+  color: #ef4444;
 }
 
-.form-group input[type="text"],
-.form-group input[type="email"],
-.form-group input[type="password"],
-.form-group input[type="tel"],
-.form-group input[type="date"],
-.form-group select {
-    width: 100%;
-    padding: 11px 14px;
-    font-size: 15px;
-    color: var(--text-dark);
-    background-color: #f8fafc;
-    border: 1.5px solid #cbd5e1;
-    border-radius: 10px;
-    outline: none;
-    transition: var(--transition-smooth);
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="tel"],
+input[type="date"],
+select {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  color: #334155;
+  background-color: #f8fafc;
+  transition: border-color 0.2s, background-color 0.2s;
 }
 
-.form-group input::placeholder {
-    color: #94a3b8;
+input:focus,
+select:focus {
+  outline: none;
+  border-color: #2563eb;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
-.form-group input[type="text"]:hover,
-.form-group input[type="email"]:hover,
-.form-group input[type="password"]:hover,
-.form-group input[type="tel"]:hover,
-.form-group input[type="date"]:hover,
-.form-group select:hover {
-    border-color: #93c5fd;
-}
-
-.form-group input[type="text"]:focus,
-.form-group input[type="email"]:focus,
-.form-group input[type="password"]:focus,
-.form-group input[type="tel"]:focus,
-.form-group input[type="date"]:focus,
-.form-group select:focus {
-    background-color: #ffffff;
-    border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
-}
-
-.form-group select {
-    cursor: pointer;
-}
-
-.form-group small {
-    font-size: 13px;
-    line-height: 1.4;
-}
-
-.form-group small:empty {
-    display: none;
-}
-
-/* กลุ่มตัวเลือก Radio และ Checkbox */
 .option-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 2px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  background-color: #f8fafc;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1.5px solid #e2e8f0;
 }
 
 .option-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 14px;
-    background-color: #f8fafc;
-    border: 1.5px solid #e2e8f0;
-    border-radius: 10px;
-    font-size: 14px;
-    color: var(--text-body);
-    cursor: pointer;
-    transition: var(--transition-smooth);
-    user-select: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #334155;
+  font-size: 0.95rem;
+  cursor: pointer;
 }
 
-.option-label:hover {
-    border-color: #93c5fd;
-    background-color: var(--primary-light);
+input[type="radio"],
+input[type="checkbox"] {
+  accent-color: #2563eb;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
 }
 
-.option-label:has(input:checked) {
-    border-color: var(--primary-color);
-    background-color: var(--primary-light);
-    color: var(--primary-hover);
-    font-weight: 500;
-}
-
-.option-label input[type="radio"],
-.option-label input[type="checkbox"] {
-    width: 16px;
-    height: 16px;
-    accent-color: var(--primary-color);
-    cursor: pointer;
-}
-
-/* ปุ่มส่งฟอร์มและล้างข้อมูล */
 .form-buttons {
-    display: flex;
-    gap: 12px;
-    margin-top: 24px;
+  display: flex;
+  gap: 12px;
+  margin-top: 28px;
 }
 
 .btn-submit,
 .btn-reset {
-    padding: 12px 22px;
-    font-size: 16px;
-    font-weight: 500;
-    border-radius: 12px;
-    cursor: pointer;
-    transition: var(--transition-smooth);
+  flex: 1;
+  padding: 12px 20px;
+  font-size: 1rem;
+  font-weight: 500;
+  border-radius: 10px;
+  cursor: pointer;
+  border: none;
+  transition: background-color 0.2s, transform 0.1s;
 }
 
 .btn-submit {
-    flex: 1.4;
-    background-color: var(--primary-color);
-    color: #ffffff;
-    border: none;
-    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+  background-color: #2563eb;
+  color: #ffffff;
 }
 
-.btn-submit:hover:not(:disabled) {
-    background-color: var(--primary-hover);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35);
-}
-
-.btn-submit:active:not(:disabled) {
-    transform: translateY(1px) scale(0.98);
-}
-
-.btn-submit:disabled {
-    opacity: 0.65;
-    cursor: not-allowed;
-    transform: none;
-    box-shadow: none;
+.btn-submit:hover {
+  background-color: #1d4ed8;
 }
 
 .btn-reset {
-    flex: 1;
-    background-color: #f1f5f9;
-    color: var(--text-body);
-    border: 1.5px solid #cbd5e1;
+  background-color: #e2e8f0;
+  color: #475569;
 }
 
 .btn-reset:hover {
-    background-color: #e2e8f0;
-    color: var(--text-dark);
+  background-color: #cbd5e1;
 }
 
+.btn-submit:active,
 .btn-reset:active {
-    transform: scale(0.98);
+  transform: scale(0.98);
 }
 
-.btn-submit:focus-visible,
-.btn-reset:focus-visible {
-    outline: 3px solid rgba(2, 132, 199, 0.4);
-    outline-offset: 2px;
+.btn-submit:disabled,
+.btn-reset:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
 }
 
-#form-status {
-    text-align: center;
-    font-size: 14px;
-    line-height: 1.5;
+.field-error {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.86rem;
+  color: #dc2626;
+  line-height: 1.4;
 }
 
-#form-status:empty {
-    display: none;
+.field-error:empty {
+  display: none;
 }
 
-/* ==========================================================================
-   Responsive & Mobile Friendly
-   ========================================================================== */
-@media (max-width: 600px) {
-    .nav-container {
-        padding: 12px 16px;
-        flex-direction: column;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .nav-menu {
-        justify-content: center;
-    }
-
-    .main-content {
-        padding: 20px 14px 36px;
-    }
-
-    .form-card {
-        padding: 26px 20px;
-    }
-
-    .main-title {
-        font-size: 24px;
-    }
+.input-invalid,
+.option-group.input-invalid {
+  border-color: #dc2626;
+  background-color: #fef2f2;
 }
 
-@media (max-width: 480px) {
-    body {
-        padding: 16px;
-    }
+.input-invalid:focus {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+}
 
-    body:has(.navbar) {
-        padding: 0;
-    }
+.form-status {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  border: 1.5px solid transparent;
+}
 
-    .card {
-        padding: 28px 18px;
-        border-radius: 16px;
-    }
+.form-status:empty {
+  display: none;
+}
 
-    .form-card {
-        padding: 24px 16px;
-    }
+.form-status.is-loading {
+  background-color: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+}
 
-    .form-buttons {
-        flex-direction: column;
-    }
+.form-status.is-success {
+  background-color: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #15803d;
+}
 
-    .profile-wrapper {
-        width: 130px;
-        height: 130px;
-        margin-bottom: 15px;
-    }
+.form-status.is-info {
+  background-color: #eff6ff;
+  border-color: #93c5fd;
+  color: #1e40af;
+}
 
-    .profile-name {
-        font-size: 21px;
-    }
-
-    .info {
-        font-size: 15px;
-    }
-
-    .motto-box {
-        font-size: 14px;
-        padding: 10px 12px;
-    }
-
-    .greet-btn {
-        width: 100%;
-        padding: 12px 20px;
-    }
+.form-status.is-error {
+  background-color: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
 }

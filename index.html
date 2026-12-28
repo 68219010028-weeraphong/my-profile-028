@@ -1,80 +1,54 @@
 <!DOCTYPE html>
 <html lang="th">
-
-<head>
+  <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>แนะนำตัว - วีรพงศ์ อินทร์เชื้อ</title>
-    <!-- นำเข้า Google Fonts (Prompt) เพื่อความทันสมัยและอ่านง่าย -->
+    <title>My Developer Profile</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-        href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap"
-        rel="stylesheet" />
+      href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="style.css" />
-</head>
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="nav-container">
+        <a href="index.html" class="nav-logo">My Portfolio</a>
+        <ul class="nav-menu">
+          <li><a href="index.html" class="nav-link active">หน้าหลัก (Profile)</a></li>
+          <li><a href="register.html" class="nav-link">สมัครสมาชิก (Register)</a></li>
+        </ul>
+      </div>
+    </nav>
 
-<body>
-    <!-- แจ้งเตือน Toast Notification สำหรับการคัดลอกข้อมูล -->
-    <div id="toast" class="toast" role="status" aria-live="polite">
-        คัดลอกรหัสประจำตัวเรียบร้อยแล้ว! 📋
-    </div>
+    <main class="main-content">
+      <div class="card">
+        <div class="profile-container">
+          <img src="images/profile.jpg" alt="รูปโปรไฟล์" class="profile-img" />
+        </div>
 
-    <!-- กล่องครอบการ์ดสำหรับรองรับมิติ 3D Tilt -->
-    <main class="card-container">
-        <article class="card" id="profile-card">
-            <!-- เอฟเฟกต์แสงสะท้อนบนการ์ด (Glare Light Effect) -->
-            <div class="card-glare" id="card-glare"></div>
+        <h1 class="main-title">My Developer Profile</h1>
 
-            <!-- ส่วนรูปโปรไฟล์ พร้อมวงแหวนเอฟเฟกต์ (Pulsing Avatar Ring) -->
-            <div class="profile-wrapper">
-                <div class="profile-ring"></div>
-                <img src="images/028.jpg" alt="รูปโปรไฟล์ของวีรพงศ์ อินทร์เชื้อ (เจมส์)" class="profile-img" />
-                <span class="status-badge" title="พร้อมเปิดรับโอกาสใหม่ๆ">✨</span>
-            </div>
+        <div class="info-group">
+          <p><strong>ชื่อ–นามสกุล:</strong> นายวีรพงศ์ อินทร์เชื้อ</p>
+          <p><strong>ชื่อเล่น:</strong> เจมส์</p>
+          <p><strong>รหัสประจำตัวนักเรียน:</strong> 68219010028</p>
+        </div>
 
-            <!-- ข้อมูลโปรไฟล์ -->
-            <h1 class="profile-name">วีรพงศ์ อินทร์เชื้อ</h1>
-            <p class="info">
-                <span class="info-label">ชื่อเล่น:</span>
-                <span class="info-value">เจมส์</span>
-            </p>
+        <div class="quote-box">
+          <h3 class="quote-title">คติประจำใจ</h3>
+          <p class="quote-text">"ความพยายามอยู่ที่ไหน ใครจะไปรู้ล่ะ"</p>
+        </div>
 
-            <!-- รหัสประจำตัวพร้อมฟีเจอร์ Interactive คลิกเพื่อคัดลอก -->
-            <p class="info copyable" id="copy-id-btn" title="คลิกเพื่อคัดลอกรหัสประจำตัว">
-                <span class="info-label">รหัสประจำตัว:</span>
-                <span class="info-value" id="student-id">68219010028</span>
-                <span class="copy-badge" id="copy-badge">
-                    <span class="copy-icon">📋</span>
-                    <span class="copy-text">คัดลอก</span>
-                </span>
-            </p>
-
-            <!-- คติประจำใจ (คงดีไซน์แถบสีฟ้าเดิม) -->
-            <div class="motto-box">
-                <strong class="motto-title">คติประจำใจ:</strong>
-                <p class="motto-desc">"ความพยายามอยู่ที่ไหน ความสำเร็จอยู่ที่นั่น"</p>
-            </div>
-
-            <!-- กล่องข้อความทักทายแบบไดนามิก -->
-            <p id="greeting-text" class="greeting">
-                ยินดีต้อนรับเข้าสู่เว็บไซต์แนะนำตัวของฉัน!
-            </p>
-
-            <!-- ปุ่มทักทายพร้อมเอฟเฟกต์ละอองอนุภาค (Particles) -->
-            <button id="greet-btn" class="greet-btn" type="button">
-                <span class="btn-text">คลิกเพื่อทักทาย</span>
-                <span class="btn-icon">👋</span>
-            </button>
-        </article>
+        <div class="action-box">
+          <button id="greet-btn">ทักทาย</button>
+          <p id="greeting-text">ยินดีต้อนรับเข้าสู่หน้าโปรไฟล์ของฉัน!</p>
+        </div>
+      </div>
     </main>
 
-    <!-- คอนเทนเนอร์สำหรับเรนเดอร์ Floating Emojis / Particles -->
-    <div id="particle-container" class="particle-container" aria-hidden="true"></div>
-
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="supabase-client.js"></script>
     <script src="script.js"></script>
-</body>
-
+  </body>
 </html>

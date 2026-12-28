@@ -1,38 +1,131 @@
-<form id="register-form" novalidate>
-    <div>
-        <label for="full-name">ชื่อ-นามสกุล *</label>
-        <input type="text" id="full-name" required>
-        <small id="full-name-error"></small>
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>สมัครสมาชิก - My Developer Profile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">My Portfolio</a>
+      <ul class="nav-menu">
+        <li><a href="index.html" class="nav-link">หน้าหลัก (Profile)</a></li>
+        <li><a href="register.html" class="nav-link active">สมัครสมาชิก (Register)</a></li>
+      </ul>
     </div>
+  </nav>
 
-    <div>
-        <label for="nickname">ชื่อเล่น</label>
-        <input type="text" id="nickname">
-        <small id="nickname-error"></small>
+  <main class="main-content">
+    <div class="card form-card">
+      <h1 class="main-title">สมัครสมาชิก</h1>
+      <p class="form-subtitle">กรุณากรอกข้อมูลด้านล่างให้ครบถ้วนเพื่อลงทะเบียน</p>
+
+      <form id="register-form" action="#" method="post" novalidate>
+        <div class="form-group">
+          <label for="fullname">ชื่อ–นามสกุล <span class="required">*</span></label>
+          <input type="text" id="fullname" name="fullname" placeholder="กรอกชื่อและนามสกุลของคุณ" maxlength="150"
+            autocomplete="name" aria-describedby="fullname-error" required />
+          <span id="fullname-error" class="field-error" role="alert"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="email">อีเมล <span class="required">*</span></label>
+          <input type="email" id="email" name="email" placeholder="example@email.com" maxlength="254"
+            autocomplete="email" aria-describedby="email-error" required />
+          <span id="email-error" class="field-error" role="alert"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="password">รหัสผ่าน <span class="required">*</span></label>
+          <input type="password" id="password" name="password" placeholder="ตั้งรหัสผ่านอย่างน้อย 8 ตัวอักษร"
+            minlength="8" autocomplete="new-password" aria-describedby="password-error" required />
+          <span id="password-error" class="field-error" role="alert"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="phone">เบอร์โทรศัพท์ <span class="required">*</span></label>
+          <input type="tel" id="phone" name="phone" placeholder="08X-XXX-XXXX" minlength="9" maxlength="20"
+            autocomplete="tel" aria-describedby="phone-error" required />
+          <span id="phone-error" class="field-error" role="alert"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="birthdate">วันเดือนปีเกิด <span class="required">*</span></label>
+          <input type="date" id="birthdate" name="birthdate" min="1900-01-01" autocomplete="bday"
+            aria-describedby="birthdate-error" required />
+          <span id="birthdate-error" class="field-error" role="alert"></span>
+        </div>
+
+        <div class="form-group">
+          <label>เพศ <span class="required">*</span></label>
+          <div class="option-group" id="gender-group" aria-describedby="gender-error">
+            <label class="option-label">
+              <input type="radio" name="gender" value="male" required /> ชาย
+            </label>
+            <label class="option-label">
+              <input type="radio" name="gender" value="female" /> หญิง
+            </label>
+            <label class="option-label">
+              <input type="radio" name="gender" value="other" /> ไม่ระบุ / อื่นๆ
+            </label>
+          </div>
+          <span id="gender-error" class="field-error" role="alert"></span>
+        </div>
+
+        <div class="form-group">
+          <label>งานอดิเรก (เลือกได้มากกว่า 1 ข้อ)</label>
+          <div class="option-group" id="hobbies-group" aria-describedby="hobbies-error">
+            <label class="option-label">
+              <input type="checkbox" name="hobby" value="coding" /> เขียนโปรแกรม
+            </label>
+            <label class="option-label">
+              <input type="checkbox" name="hobby" value="reading" /> อ่านหนังสือ
+            </label>
+            <label class="option-label">
+              <input type="checkbox" name="hobby" value="music" /> ฟังเพลง / เล่นดนตรี
+            </label>
+            <label class="option-label">
+              <input type="checkbox" name="hobby" value="sport" /> เล่นกีฬา
+            </label>
+          </div>
+          <span id="hobbies-error" class="field-error" role="alert"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="education">ระดับการศึกษา <span class="required">*</span></label>
+          <select id="education" name="education" aria-describedby="education-error" required>
+            <option value="" disabled selected>-- กรุณาเลือกระดับการศึกษา --</option>
+            <option value="m3">มัธยมศึกษาตอนต้น (ม.1 - ม.3)</option>
+            <option value="m6">มัธยมศึกษาตอนปลาย (ม.4 - ม.6)</option>
+            <option value="vocational">ประกาศนียบัตรวิชาชีพ (ปวช.)</option>
+            <option value="high_vocational">ประกาศนียบัตรวิชาชีพชั้นสูง (ปวส.)</option>
+            <option value="bachelor">ปริญญาตรี</option>
+            <option value="other">อื่นๆ</option>
+          </select>
+          <span id="education-error" class="field-error" role="alert"></span>
+        </div>
+
+        <div class="form-buttons">
+          <button type="submit" class="btn-submit">สมัครสมาชิก</button>
+          <button type="reset" class="btn-reset">ล้างข้อมูล</button>
+        </div>
+
+        <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+      </form>
     </div>
+  </main>
 
-    <div>
-        <label for="email">อีเมล *</label>
-        <input type="email" id="email" required>
-        <small id="email-error"></small>
-    </div>
+  <!-- ลำดับการโหลด: Supabase JS -> supabase-client.js -> register.js -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-client.js"></script>
+  <script src="register.js"></script>
+</body>
 
-    <div>
-        <label for="password">รหัสผ่าน *</label>
-        <input type="password" id="password" required>
-        <small id="password-error"></small>
-    </div>
-
-    <div>
-        <label for="confirm-password">ยืนยันรหัสผ่าน *</label>
-        <input type="password" id="confirm-password" required>
-        <small id="confirm-password-error"></small>
-    </div>
-
-    <button type="submit">สมัครสมาชิก</button>
-    <p id="form-status" aria-live="polite"></p>
-</form>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-client.js"></script>
-<script src="register.js"></script>
+</html>

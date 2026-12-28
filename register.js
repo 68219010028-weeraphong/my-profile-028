@@ -1,202 +1,432 @@
 /* ==============================================================================
-- JavaScript สำหรับ Personal Portfolio Card - วีรพงศ์ อินทร์เชื้อ (เจมส์)
-- รวม 3 ฟีเจอร์ Interactive ยุคใหม่:
-- 1. 3D Card Tilt & Glare Effect (มิติการเอียงตามองศาเมาส์ + แสงสะท้อน)
-- 2. Dynamic Greeting & Floating Particles (ทักทายไดนามิก + ละอองดาว)
-- 3. One-Click Copy & Toast Notification (คลิกเพื่อคัดลอกรหัสประจำตัว)
-- ============================================================================== */
+ * register.js - เชื่อมฟอร์มสมัครสมาชิก (register.html) กับ Supabase Auth
+ * ใช้ window.supabaseClient จาก supabase-client.js
+ * ข้อมูลเพิ่มเติมส่งผ่าน options.data เพื่อให้ Trigger ในฐานข้อมูลบันทึกลง public.members
+ * ============================================================================== */
 
-document.addEventListener("DOMContentLoaded", () => {
-    // ---------------------------------------------------------------------------
-    // 1. ฟังก์ชันทักทายตามช่วงเวลาจริง (Time-based Greeting on Load)
-    // ---------------------------------------------------------------------------
-    const greetingText = document.getElementById("greeting-text");
-    const greetBtn = document.getElementById("greet-btn");
+(() => {
+    const ALLOWED_GENDERS = new Set(["male", "female", "other"]);
+    const ALLOWED_HOBBIES = new Set(["coding", "reading", "music", "sport"]);
+    const ALLOWED_EDUCATION = new Set([
+        "m3",
+        "m6",
+        "vocational",
+        "high_vocational",
+        "bachelor",
+        "other",
+    ]);
 
-    const getTimeGreeting = () => {
-        const hour = new Date().getHours();
-        if (hour >= 5 && hour < 12) {
-            return "อรุณสวัสดิ์ยามเช้าครับ! ยินดีต้อนรับสู่เว็บของผม ☀️";
-        } else if (hour >= 12 && hour < 17) {
-            return "สวัสดีตอนบ่ายครับ! ขอให้เป็นวันที่ราบรื่นนะครับ 🌤️";
-        } else if (hour >= 17 && hour < 21) {
-            return "สวัสดีตอนเย็นครับ! พักผ่อนเติมพลังกันนะครับ 🌆";
-        } else {
-            return "สวัสดีรอบดึกครับ! ขอบคุณที่แวะมาทักทายกันนะ 🌙";
-        }
+    const MIN_PASSWORD_LENGTH = 8;
+    const MIN_FULL_NAME_LENGTH = 1;
+    const MAX_FULL_NAME_LENGTH = 150;
+    const MAX_EMAIL_LENGTH = 254;
+    const MIN_PHONE_LENGTH = 9;
+    const MAX_PHONE_LENGTH = 20;
+    const MIN_PHONE_DIGITS = 9;
+    const MAX_PHONE_DIGITS = 15;
+    const MIN_BIRTHDATE = "1900-01-01";
+
+    const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    const PHONE_REGEX = /^\+?[0-9][0-9 ()-]+$/;
+    const DATE_REGEX = /^([0-9]{4})-([0-9]{2})-([0-9]{2})$/;
+
+    const charLength = (str) => Array.from(str).length;
+    const getUtcTodayIso = () => new Date().toISOString().slice(0, 10);
+
+    const isValidCalendarDate = (dateText) => {
+        const match = DATE_REGEX.exec(dateText);
+        if (!match) return false;
+
+        const year = Number(match[1]);
+        const month = Number(match[2]);
+        const day = Number(match[3]);
+        const check = new Date(Date.UTC(year, month - 1, day));
+
+        return (
+            check.getUTCFullYear() === year &&
+            check.getUTCMonth() === month - 1 &&
+            check.getUTCDate() === day
+        );
     };
 
-    if (greetingText) {
-        greetingText.textContent = getTimeGreeting();
-    }
-
-    const greetingsList = [
-        { text: "สวัสดีครับ! ยินดีที่ได้รู้จักนะ 😊", color: "#16a34a" },
-        { text: "ขอบคุณที่แวะมาชมโปรไฟล์ของเจมส์นะครับ ✨", color: "#0284c7" },
-        { text: "กำลังมุ่งมั่นเรียนรู้และพัฒนาทักษะ Web Dev ครับ 💻✨", color: "#2563eb" },
-        { text: "คติประจำใจช่วยผลักดันให้ก้าวไปข้างหน้าเสมอ 🌟", color: "#d97706" },
-        { text: "ยินดีรับฟังคำแนะนำและโอกาสใหม่ๆ เสมอครับ 🚀", color: "#7c3aed" },
-        { text: "ขอให้วันนี้เป็นวันที่สดใสและมีความสุขนะครับ 🌈", color: "#059669" },
-    ];
-
-    let currentGreetingIndex = 0;
-
-    // ---------------------------------------------------------------------------
-    // 2. ระบบ Particles & Floating Emojis (ละอองดาว)
-    // ---------------------------------------------------------------------------
-    const particleContainer = document.getElementById("particle-container");
-    const emojis = ["🚀", "✨", "🎉", "💙", "💻", "⭐"];
-
-    const spawnParticles = (buttonElement) => {
-        if (!particleContainer) return;
-        const rect = buttonElement.getBoundingClientRect();
-        const centerX = rect.left + rect.width / 2;
-        const centerY = rect.top + rect.height / 2;
-
-        const particleCount = 7;
-
-        for (let i = 0; i < particleCount; i++) {
-            const particle = document.createElement("span");
-            particle.classList.add("particle");
-
-            const randomEmoji = emojis[Math.floor(Math.random() * emojis.length)];
-            particle.textContent = randomEmoji;
-
-            const xShift = (Math.random() - 0.5) * 160 + "px";
-            const rotation = (Math.random() - 0.5) * 720 + "deg";
-
-            particle.style.left = `${centerX}px`;
-            particle.style.top = `${centerY}px`;
-            particle.style.setProperty("--x-shift", xShift);
-            particle.style.setProperty("--rot", rotation);
-
-            particleContainer.appendChild(particle);
-
-            setTimeout(() => {
-                particle.remove();
-            }, 1200);
+    const getErrorMessage = (error) => {
+        if (!error) {
+            return "ไม่สามารถดำเนินการสมัครสมาชิกได้ กรุณาลองใหม่อีกครั้ง";
         }
+
+        const code = typeof error.code === "string" ? error.code : "";
+        const status = typeof error.status === "number" ? error.status : 0;
+        const name = typeof error.name === "string" ? error.name : "";
+
+        if (
+            status === 429 ||
+            code === "over_email_send_rate_limit" ||
+            code === "over_request_rate_limit"
+        ) {
+            return "มีการส่งคำขอบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่อีกครั้ง";
+        }
+
+        if (code === "weak_password") {
+            return "รหัสผ่านยังไม่ปลอดภัยตามเงื่อนไขของระบบ กรุณาตั้งรหัสผ่านให้แข็งแรงขึ้น";
+        }
+
+        if (name === "TypeError" || name === "AuthRetryableFetchError") {
+            return "ไม่สามารถเชื่อมต่อระบบสมัครสมาชิกได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง";
+        }
+
+        // ข้อความทั่วไปเพื่อไม่เปิดเผยว่าอีเมลนี้มีบัญชีอยู่แล้วหรือไม่
+        return "ไม่สามารถดำเนินการสมัครสมาชิกได้ในขณะนี้ กรุณาตรวจสอบข้อมูลแล้วลองใหม่อีกครั้ง";
     };
 
-    if (greetBtn && greetingText) {
-        greetBtn.addEventListener("click", () => {
-            greetingText.classList.add("text-fade");
+    const initRegisterForm = () => {
+        const form = document.getElementById("register-form");
+        if (!form) return;
 
-            setTimeout(() => {
-                const nextGreeting = greetingsList[currentGreetingIndex];
-                greetingText.textContent = nextGreeting.text;
-                greetingText.style.color = nextGreeting.color;
-                greetingText.classList.remove("text-fade");
+        // ป้องกันการผูกเหตุการณ์ submit ซ้ำ
+        if (form.dataset.registerBound === "true") return;
+        form.dataset.registerBound = "true";
 
-                currentGreetingIndex = (currentGreetingIndex + 1) % greetingsList.length;
-            }, 200);
+        const fullnameInput = document.getElementById("fullname");
+        const emailInput = document.getElementById("email");
+        const passwordInput = document.getElementById("password");
+        const phoneInput = document.getElementById("phone");
+        const birthdateInput = document.getElementById("birthdate");
+        const genderGroup = document.getElementById("gender-group");
+        const hobbiesGroup = document.getElementById("hobbies-group");
+        const educationSelect = document.getElementById("education");
+        const submitBtn = form.querySelector(".btn-submit");
+        const resetBtn = form.querySelector(".btn-reset");
+        const statusEl = document.getElementById("form-status");
 
-            spawnParticles(greetBtn);
-        });
-    }
+        const defaultSubmitText = submitBtn ? submitBtn.textContent : "สมัครสมาชิก";
 
-    // ---------------------------------------------------------------------------
-    // 3. ระบบ 3D Tilt Effect & Glare (เอียงการ์ดตามตำแหน่งเมาส์บน Desktop)
-    // ---------------------------------------------------------------------------
-    const card = document.getElementById("profile-card");
-    const glare = document.getElementById("card-glare");
-    const isTouchDevice = "ontouchstart" in window || navigator.maxTouchPoints > 0;
-
-    if (!isTouchDevice && card && glare) {
-        const handleMouseMove = (e) => {
-            const rect = card.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-
-            const centerX = rect.width / 2;
-            const centerY = rect.height / 2;
-
-            const rotateX = ((y - centerY) / centerY) * -8;
-            const rotateY = ((x - centerX) / centerX) * 8;
-
-            card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
-
-            glare.style.opacity = "1";
-            glare.style.background = `radial-gradient(circle at ${(x / rect.width) * 100}% ${(y / rect.height) * 100}%, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 65%)`;
+        const fieldControls = {
+            fullname: fullnameInput,
+            email: emailInput,
+            password: passwordInput,
+            phone: phoneInput,
+            birthdate: birthdateInput,
+            gender: genderGroup,
+            hobbies: hobbiesGroup,
+            education: educationSelect,
         };
 
-        const handleMouseLeave = () => {
-            card.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg)";
-            glare.style.opacity = "0";
+        const fieldErrors = {
+            fullname: document.getElementById("fullname-error"),
+            email: document.getElementById("email-error"),
+            password: document.getElementById("password-error"),
+            phone: document.getElementById("phone-error"),
+            birthdate: document.getElementById("birthdate-error"),
+            gender: document.getElementById("gender-error"),
+            hobbies: document.getElementById("hobbies-error"),
+            education: document.getElementById("education-error"),
         };
 
-        card.addEventListener("mousemove", handleMouseMove);
-        card.addEventListener("mouseleave", handleMouseLeave);
-    }
+        if (birthdateInput) {
+            birthdateInput.setAttribute("max", getUtcTodayIso());
+        }
 
-    // ---------------------------------------------------------------------------
-    // 4. ระบบ One-Click Copy รหัสประจำตัว & Toast แจ้งเตือน
-    // ---------------------------------------------------------------------------
-    const copyBtn = document.getElementById("copy-id-btn");
-    const studentIdEl = document.getElementById("student-id");
-    const copyBadge = document.getElementById("copy-badge");
-    const toast = document.getElementById("toast");
-    let toastTimeout;
+        const setStatus = (type, message) => {
+            if (!statusEl) return;
+            statusEl.className = "form-status";
+            if (type) {
+                statusEl.classList.add(`is-${type}`);
+            }
+            statusEl.textContent = message;
+        };
 
-    const showToast = (message) => {
-        if (!toast) return;
-        toast.textContent = message;
-        toast.classList.add("show");
-
-        clearTimeout(toastTimeout);
-        toastTimeout = setTimeout(() => {
-            toast.classList.remove("show");
-        }, 2200);
-    };
-
-    if (copyBtn && studentIdEl) {
-        copyBtn.addEventListener("click", async () => {
-            const studentId = studentIdEl.textContent.trim();
-
-            try {
-                await navigator.clipboard.writeText(studentId);
-
-                if (copyBadge) {
-                    copyBadge.innerHTML = `<span class="copy-icon">✓</span><span class="copy-text">คัดลอกแล้ว</span>`;
-                    copyBadge.style.backgroundColor = "#16a34a";
-                    copyBadge.style.color = "#ffffff";
+        const setFieldError = (fieldKey, message) => {
+            const errorEl = fieldErrors[fieldKey];
+            const controlEl = fieldControls[fieldKey];
+            if (errorEl) {
+                errorEl.textContent = message;
+            }
+            if (controlEl) {
+                if (message) {
+                    controlEl.classList.add("input-invalid");
+                    controlEl.setAttribute("aria-invalid", "true");
+                } else {
+                    controlEl.classList.remove("input-invalid");
+                    controlEl.removeAttribute("aria-invalid");
                 }
+            }
+        };
 
-                showToast("คัดลอกรหัสประจำตัวเรียบร้อยแล้ว! 📋");
+        const clearAllErrors = () => {
+            Object.keys(fieldErrors).forEach((key) => setFieldError(key, ""));
+        };
 
-                setTimeout(() => {
-                    if (copyBadge) {
-                        copyBadge.innerHTML = `<span class="copy-icon">📋</span><span class="copy-text">คัดลอก</span>`;
-                        copyBadge.style.backgroundColor = "";
-                        copyBadge.style.color = "";
-                    }
-                }, 2000);
-            } catch (err) {
-                showToast("คัดลอก: " + studentId);
+        const setSubmittingState = (submitting) => {
+            if (submitBtn) {
+                submitBtn.disabled = submitting;
+                submitBtn.textContent = submitting
+                    ? "กำลังสมัครสมาชิก..."
+                    : defaultSubmitText;
+            }
+            if (resetBtn) {
+                resetBtn.disabled = submitting;
+            }
+        };
+
+        const validateForm = () => {
+            const errors = {};
+            const todayUtc = getUtcTodayIso();
+
+            if (birthdateInput) {
+                birthdateInput.setAttribute("max", todayUtc);
+            }
+
+            const fullName = fullnameInput ? fullnameInput.value.trim() : "";
+            const fullNameLen = charLength(fullName);
+            if (!fullName) {
+                errors.fullname = "กรุณากรอกชื่อ–นามสกุล";
+            } else if (
+                fullNameLen < MIN_FULL_NAME_LENGTH ||
+                fullNameLen > MAX_FULL_NAME_LENGTH
+            ) {
+                errors.fullname = `ชื่อ–นามสกุลต้องมีความยาว ${MIN_FULL_NAME_LENGTH}–${MAX_FULL_NAME_LENGTH} ตัวอักษร`;
+            }
+
+            const email = emailInput ? emailInput.value.trim() : "";
+            if (!email) {
+                errors.email = "กรุณากรอกอีเมล";
+            } else if (email.length > MAX_EMAIL_LENGTH || !EMAIL_REGEX.test(email)) {
+                errors.email = "กรุณากรอกรูปแบบอีเมลให้ถูกต้อง";
+            }
+
+            // ไม่ตัดช่องว่างของรหัสผ่าน เพื่อให้ส่งค่าตรงตามที่ผู้ใช้ตั้ง
+            const password = passwordInput ? passwordInput.value : "";
+            if (!password) {
+                errors.password = "กรุณากรอกรหัสผ่าน";
+            } else if (charLength(password) < MIN_PASSWORD_LENGTH) {
+                errors.password = `รหัสผ่านต้องมีความยาวอย่างน้อย ${MIN_PASSWORD_LENGTH} ตัวอักษร`;
+            }
+
+            const phone = phoneInput ? phoneInput.value.trim() : "";
+            const phoneLen = charLength(phone);
+            const phoneDigits = phone.replace(/[^0-9]/g, "").length;
+            if (!phone) {
+                errors.phone = "กรุณากรอกเบอร์โทรศัพท์";
+            } else if (
+                phoneLen < MIN_PHONE_LENGTH ||
+                phoneLen > MAX_PHONE_LENGTH ||
+                !PHONE_REGEX.test(phone) ||
+                phoneDigits < MIN_PHONE_DIGITS ||
+                phoneDigits > MAX_PHONE_DIGITS
+            ) {
+                errors.phone =
+                    "กรุณากรอกเบอร์โทรศัพท์ให้ถูกต้อง (ตัวเลข 9–15 หลัก ความยาว 9–20 ตัวอักษร ใช้ - เว้นวรรค () หรือ + นำหน้าได้)";
+            }
+
+            const birthdate = birthdateInput ? birthdateInput.value.trim() : "";
+            if (!birthdate) {
+                errors.birthdate = "กรุณาเลือกวันเดือนปีเกิด";
+            } else if (!isValidCalendarDate(birthdate)) {
+                errors.birthdate = "กรุณากรอกวันเดือนปีเกิดให้ถูกต้อง (YYYY-MM-DD)";
+            } else if (birthdate < MIN_BIRTHDATE || birthdate > todayUtc) {
+                errors.birthdate = `วันเดือนปีเกิดต้องอยู่ระหว่าง ${MIN_BIRTHDATE} ถึง ${todayUtc}`;
+            }
+
+            const checkedGender = form.querySelector('input[name="gender"]:checked');
+            const gender = checkedGender ? checkedGender.value : "";
+            if (!gender) {
+                errors.gender = "กรุณาเลือกเพศ";
+            } else if (!ALLOWED_GENDERS.has(gender)) {
+                errors.gender = "ค่าเพศที่เลือกไม่ถูกต้อง";
+            }
+
+            const rawHobbies = Array.from(
+                form.querySelectorAll('input[name="hobby"]:checked')
+            ).map((checkbox) => checkbox.value);
+            const hasInvalidHobby = rawHobbies.some(
+                (hobby) => !ALLOWED_HOBBIES.has(hobby)
+            );
+            const hobbies = Array.from(new Set(rawHobbies));
+            if (hasInvalidHobby || hobbies.length > ALLOWED_HOBBIES.size) {
+                errors.hobbies = "ค่างานอดิเรกที่เลือกไม่ถูกต้อง";
+            }
+
+            const education = educationSelect ? educationSelect.value : "";
+            if (!education) {
+                errors.education = "กรุณาเลือกระดับการศึกษา";
+            } else if (!ALLOWED_EDUCATION.has(education)) {
+                errors.education = "ระดับการศึกษาที่เลือกไม่ถูกต้อง";
+            }
+
+            return {
+                errors,
+                values: {
+                    email,
+                    password,
+                    metadata: {
+                        full_name: fullName,
+                        phone,
+                        birthdate,
+                        gender,
+                        hobbies,
+                        education,
+                    },
+                },
+            };
+        };
+
+        const focusFirstInvalid = (errors) => {
+            const order = [
+                "fullname",
+                "email",
+                "password",
+                "phone",
+                "birthdate",
+                "gender",
+                "hobbies",
+                "education",
+            ];
+            for (const key of order) {
+                if (!errors[key]) continue;
+                const target =
+                    key === "gender"
+                        ? form.querySelector('input[name="gender"]')
+                        : key === "hobbies"
+                            ? form.querySelector('input[name="hobby"]')
+                            : fieldControls[key];
+                if (target && typeof target.focus === "function") {
+                    target.focus();
+                }
+                break;
+            }
+        };
+
+        let isSubmitting = false;
+        let isProgrammaticReset = false;
+
+        // ล้างข้อความแจ้งเตือนเฉพาะช่องเมื่อผู้ใช้แก้ไขข้อมูล
+        if (fullnameInput) {
+            fullnameInput.addEventListener("input", () => setFieldError("fullname", ""));
+        }
+        if (emailInput) {
+            emailInput.addEventListener("input", () => setFieldError("email", ""));
+        }
+        if (passwordInput) {
+            passwordInput.addEventListener("input", () => setFieldError("password", ""));
+        }
+        if (phoneInput) {
+            phoneInput.addEventListener("input", () => setFieldError("phone", ""));
+        }
+        if (birthdateInput) {
+            birthdateInput.addEventListener("input", () => setFieldError("birthdate", ""));
+            birthdateInput.addEventListener("change", () => setFieldError("birthdate", ""));
+        }
+        form.querySelectorAll('input[name="gender"]').forEach((radio) => {
+            radio.addEventListener("change", () => setFieldError("gender", ""));
+        });
+        form.querySelectorAll('input[name="hobby"]').forEach((checkbox) => {
+            checkbox.addEventListener("change", () => setFieldError("hobbies", ""));
+        });
+        if (educationSelect) {
+            educationSelect.addEventListener("change", () => setFieldError("education", ""));
+        }
+
+        form.addEventListener("reset", () => {
+            clearAllErrors();
+            if (!isProgrammaticReset) {
+                setStatus("", "");
             }
         });
-    }
-});
 
-// ---------------------------------------------------------------------------
-// 5. ทดสอบการเชื่อมต่อ Supabase และอ่านข้อมูลจากตาราง profiles
-// ---------------------------------------------------------------------------
-window.testConnection = async function testConnection() {
-    try {
-        const { data, error } = await window.supabaseClient
-            .from('profiles')
-            .select('id, full_name, nickname, bio')
-            .order('id', { ascending: true })
-            .limit(1)
-            .maybeSingle();
-        if (error) throw error;
-        if (!data) return console.warn("⚠️ ไม่พบแถวที่อ่านได้ใน profiles");
-        console.log("✅ เชื่อมต่อ Supabase สำเร็จ");
-        console.log("✅ อ่านข้อมูลจากตาราง profiles สำเร็จ");
-        console.log(data);
-    } catch (error) {
-        console.error("❌ เชื่อมต่อหรืออ่านข้อมูลไม่สำเร็จ", error.message);
-    }
-};
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
 
-window.testConnection();
+            if (isSubmitting) return;
+
+            clearAllErrors();
+            const { errors, values } = validateForm();
+
+            if (Object.keys(errors).length > 0) {
+                Object.entries(errors).forEach(([key, msg]) => {
+                    setFieldError(key, msg);
+                });
+                setStatus("error", "กรุณาตรวจสอบข้อมูลในช่องที่แจ้งเตือนให้ถูกต้องก่อนสมัครสมาชิก");
+                focusFirstInvalid(errors);
+                return;
+            }
+
+            if (
+                !window.supabaseClient ||
+                !window.supabaseClient.auth ||
+                typeof window.supabaseClient.auth.signUp !== "function"
+            ) {
+                setStatus(
+                    "error",
+                    "ไม่พบการเชื่อมต่อ Supabase กรุณาตรวจสอบลำดับการโหลดสคริปต์ในหน้านี้"
+                );
+                return;
+            }
+
+            isSubmitting = true;
+            setSubmittingState(true);
+            setStatus("loading", "กำลังส่งข้อมูลสมัครสมาชิก กรุณารอสักครู่...");
+
+            try {
+                // ส่งเฉพาะฟิลด์ที่ Trigger อ่านเท่านั้น และห้ามใส่รหัสผ่านใน options.data หรือ log
+                const { data, error } = await window.supabaseClient.auth.signUp({
+                    email: values.email,
+                    password: values.password,
+                    options: {
+                        data: {
+                            full_name: values.metadata.full_name,
+                            phone: values.metadata.phone,
+                            birthdate: values.metadata.birthdate,
+                            gender: values.metadata.gender,
+                            hobbies: values.metadata.hobbies,
+                            education: values.metadata.education,
+                        },
+                    },
+                });
+
+                if (error) {
+                    setStatus("error", getErrorMessage(error));
+                    return;
+                }
+
+                if (!data || !data.user) {
+                    setStatus(
+                        "error",
+                        "ไม่สามารถยืนยันผลการสมัครสมาชิกได้ กรุณาลองใหม่อีกครั้ง"
+                    );
+                    return;
+                }
+
+                isProgrammaticReset = true;
+                form.reset();
+                isProgrammaticReset = false;
+
+                if (data.session) {
+                    setStatus(
+                        "success",
+                        "สมัครสมาชิกและเข้าสู่ระบบเรียบร้อยแล้ว บัญชีและข้อมูลสมาชิกถูกบันทึกแล้ว"
+                    );
+                } else {
+                    // ใช้ข้อความกลางๆ ทั้งกรณีบัญชีใหม่รอตรวจอีเมลและกรณีอีเมลเดิม เพื่อไม่เปิดเผยสถานะบัญชี
+                    setStatus(
+                        "info",
+                        "ส่งคำขอสมัครสมาชิกแล้ว หากอีเมลนี้สามารถลงทะเบียนได้ กรุณาตรวจสอบกล่องจดหมาย (รวมถึงจดหมายขยะ) เพื่อยืนยันอีเมล"
+                    );
+                }
+            } catch (err) {
+                setStatus("error", getErrorMessage(err));
+            } finally {
+                isProgrammaticReset = false;
+                isSubmitting = false;
+                setSubmittingState(false);
+            }
+        });
+    };
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initRegisterForm, {
+            once: true,
+        });
+    } else {
+        initRegisterForm();
+    }
+})();
